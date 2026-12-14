@@ -19,3 +19,9 @@ Next 16.1.1, React 19, compilateur React, TS strict et Tailwind 4 conservés. Li
 - [x] Signatures FR et EN, palette ivoire, animations par masque, lettres et mots avec réduction des mouvements
 - [x] Contrôle Chrome des 18 routes à 320, 390, 768, 1024 et 1440 px
 - [ ] Compléter les essais sur appareils physiques et sur Safari et Firefox
+
+## Cycle commercial local
+- [x] Migration Prisma PostgreSQL et exécution locale avec PGlite
+- [x] API de comptes, sessions, demandes, CRM, fournisseurs, commandes, brouillons et fidélité
+- [x] Tests des droits et de la séparation des comptes en mémoire
+- [ ] Intégration des parcours dans les pages et contrôles Chrome

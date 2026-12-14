@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id            String         @id
+  email         String         @unique
+  hash          String
+  company       String
+  role          String         @default("client")
+  phone         String         @default("")
+  created       DateTime       @default(now())
+  sessions      Session[]
+  designs       Design[]
+  quotes        Quote[]
+  orders        Purchase[]
+  cards         Card[]
+  subscriptions Subscription[]
+}
+
+model Session {
+  id      String   @id
+  owner   String
+  account Account  @relation(fields: [owner], references: [id])
+  expires DateTime
+}
+
+model Design {
+  id      String  @id
+  owner   String
+  account Account @relation(fields: [owner], references: [id])
+  item    Json
+}
+
+model Quote {
+  id      String    @id
+  owner   String?
+  account Account?  @relation(fields: [owner], references: [id])
+  email   String
+  company String
+  details String
+  items   Json
+  stage   String    @default("new")
+  created DateTime  @default(now())
+  order   Purchase?
+}
+
+model Supplier {
+  id       String     @id
+  company  String
+  email    String
+  orders   Purchase[]
+  products Product[]
+}
+
+model Product {
+  id       String    @id
+  active   Boolean   @default(true)
+  supplier String?
+  source   Supplier? @relation(fields: [supplier], references: [id])
+}
+
+model Purchase {
+  id       String    @id
+  quote    String    @unique
+  request  Quote     @relation(fields: [quote], references: [id])
+  owner    String?
+  account  Account?  @relation(fields: [owner], references: [id])
+  supplier String?
+  source   Supplier? @relation(fields: [supplier], references: [id])
+  stage    String    @default("confirmed")
+  tracking String    @default("")
+  created  DateTime  @default(now())
+  invoices Invoice[]
+}
+
+model Invoice {
+  id       String   @id
+  purchase String
+  order    Purchase @relation(fields: [purchase], references: [id])
+  cents    Int
+  deposit  Boolean
+  status   String   @default("draft")
+  created  DateTime @default(now())
+}
+
+model Subscription {
+  id        String  @id
+  owner     String
+  account   Account @relation(fields: [owner], references: [id])
+  plan      String
+  stripeRef String? @unique
+  status    String  @default("draft")
+}
+
+model Card {
+  id      String  @id
+  owner   String
+  account Account @relation(fields: [owner], references: [id])
+  label   String
+  points  Int     @default(0)
+  nfc     String? @unique
+  entries Entry[]
+}
+
+model Entry {
+  id      String   @id
+  card    String
+  member  Card     @relation(fields: [card], references: [id])
+  delta   Int
+  reason  String
+  created DateTime @default(now())
+}
