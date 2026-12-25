@@ -1,7 +1,7 @@
 "use client";
 
 export default function Menu({children}: {children: React.ReactNode}) {
-  return <details className="lg:hidden" onKeyDown={event=>{
+  return <details className="xl:hidden" onKeyDown={event=>{
     if(event.key==="Escape"){
       event.currentTarget.open=false;
       event.currentTarget.querySelector("summary")?.focus();

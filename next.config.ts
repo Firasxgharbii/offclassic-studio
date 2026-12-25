@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: { useTypeScriptCli: false },
   turbopack: { root: process.cwd() },
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   devIndicators: false,

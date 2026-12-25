@@ -20,3 +20,32 @@ test("Stripe disabled without sandbox credentials", () => {
     "deposit",
   );
 });
+
+test("Upgrade keeps previous requests and accounts for existing drafts", async () => {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { readFileSync } = await import("node:fs");
+  const db = new PGlite("memory://");
+  try {
+    const migrate = (name) =>
+      db.exec(
+        readFileSync("prisma/migrations/" + name + "/migration.sql", "utf8"),
+      );
+    await migrate("001_studio");
+    await db.exec(`
+      INSERT INTO "Quote"(id,company,email,details,items) VALUES ('q','A','test@example.invalid','test','[]');
+      INSERT INTO "Purchase"(id,quote) VALUES ('p','q');
+      INSERT INTO "Invoice"(id,purchase,cents,deposit) VALUES ('i','p',150,true);
+    `);
+    await migrate("002_workflow");
+    assert.deepEqual(
+      (
+        await db.query(
+          'SELECT drafted::integer,revision,consent FROM "Purchase" p JOIN "Quote" q ON p.quote=q.id',
+        )
+      ).rows,
+      [{ drafted: 150, revision: 0, consent: null }],
+    );
+  } finally {
+    await db.close();
+  }
+});

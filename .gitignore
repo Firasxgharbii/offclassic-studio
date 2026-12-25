@@ -47,3 +47,15 @@ next-env.d.ts
 .local/
 *.db*
 *.log
+
+# Private deployment and test artifacts
+loyalty-captures/
+*.p12
+*.pfx
+*.jks
+*.sqlite*
+*.sql.gz
+*.dump
+*.tar.gz
+*.zip
+*.patch

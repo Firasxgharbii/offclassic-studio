@@ -18,10 +18,11 @@ export function notice(error: unknown, en: boolean) {
       "Connexion requise ou identifiants incorrects.",
       "Sign in or check your credentials.",
     ],
+    "402":["Abonnement inactif ou limite atteinte.","Inactive subscription or limit reached."],
     "403": ["Accès refusé.", "Access denied."],
     "409": [
-      "Opération impossible. Vérifiez le compte, les produits ou le solde.",
-      "Unable to save. Check account, products or balance.",
+      "Conflit. Actualisez la page et vérifiez les montants, le compte et la disponibilité.",
+      "Conflict. Refresh the page and check amounts, account and availability.",
     ],
     "429": [
       "Trop de demandes. Réessayez dans une minute.",

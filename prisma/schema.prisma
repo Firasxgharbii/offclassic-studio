@@ -7,6 +7,10 @@ datasource db {
 }
 
 model Account {
+  revisions LoyaltyRevision[] @relation("Organization")
+  authored LoyaltyRevision[] @relation("Author")
+  employees LoyaltyMember[] @relation("Employer")
+  memberships LoyaltyMember[] @relation("Staff")
   id            String         @id
   email         String         @unique
   hash          String
@@ -37,16 +41,31 @@ model Design {
 }
 
 model Quote {
-  id      String    @id
-  owner   String?
-  account Account?  @relation(fields: [owner], references: [id])
-  email   String
-  company String
-  details String
-  items   Json
-  stage   String    @default("new")
-  created DateTime  @default(now())
-  order   Purchase?
+  id       String    @id
+  owner    String?
+  account  Account?  @relation(fields: [owner], references: [id])
+  email    String
+  company  String
+  details  String
+  items    Json
+  stage    String    @default("new")
+  created  DateTime  @default(now())
+  consent  DateTime?
+  revision Int       @default(0)
+  cents    Int?
+  history  History[]
+  order    Purchase?
+}
+
+model History {
+  id      Int      @id @default(autoincrement())
+  quote   String
+  request Quote    @relation(fields: [quote], references: [id])
+  stage   String
+  cents   Int?
+  created DateTime @default(now())
+
+  @@index([quote])
 }
 
 model Supplier {
@@ -58,6 +77,7 @@ model Supplier {
 }
 
 model Product {
+  unit     Int?
   id       String    @id
   active   Boolean   @default(true)
   supplier String?
@@ -65,6 +85,7 @@ model Product {
 }
 
 model Purchase {
+  drafted  BigInt    @default(0)
   id       String    @id
   quote    String    @unique
   request  Quote     @relation(fields: [quote], references: [id])
@@ -98,6 +119,9 @@ model Subscription {
 }
 
 model Card {
+  issued DateTime? @default(now()) @db.Timestamptz(6)
+  @@index([owner,issued])
+  revoked Boolean @default(false)
   id      String  @id
   owner   String
   account Account @relation(fields: [owner], references: [id])
@@ -108,10 +132,143 @@ model Card {
 }
 
 model Entry {
+  @@index([card,created])
   id      String   @id
   card    String
   member  Card     @relation(fields: [card], references: [id])
   delta   Int
   reason  String
   created DateTime @default(now())
+}
+
+model LoyaltyRevision {
+  id String @id
+  owner String
+  actor String
+  document Json
+  created DateTime @default(now()) @db.Timestamptz(6)
+  organization Account @relation("Organization",fields:[owner],references:[id])
+  author Account @relation("Author",fields:[actor],references:[id])
+  @@index([owner,created(sort: Desc)])
+}
+
+model LoyaltyMember {
+  owner String
+  actor String
+  role String
+  organization Account @relation("Employer",fields:[owner],references:[id])
+  member Account @relation("Staff",fields:[actor],references:[id])
+  @@id([owner,actor])
+}
+
+model Club {
+ owner String @id
+ id String @unique
+ revision String
+ rules Json
+}
+model Branch {
+ id String @id
+ owner String
+ name String
+ @@unique([owner,name])
+}
+model Pass {
+ card String @id
+ secret String @unique
+ consent Boolean
+ birthday String
+ referrer String?
+ lifetime Int @default(0)
+ stamps Int @default(0)
+ expires DateTime @default(dbgenerated("now() + interval '180 days'")) @db.Timestamptz(6)
+}
+model Benefit {
+ id String @id
+ card String
+ source String
+ label String
+ expires DateTime @db.Timestamptz(6)
+ used DateTime? @db.Timestamptz(6)
+ @@unique([card,source])
+}
+model ClubLog {
+ id String @id
+ owner String
+ actor String
+ branch String?
+ card String?
+ action String
+ detail Json
+ created DateTime @default(now()) @db.Timestamptz(6)
+ @@index([owner,created(sort: Desc)])
+ @@index([card,created(sort: Desc)])
+}
+model ClubInvite {
+ id String @id
+ owner String
+ role String
+ expires DateTime @db.Timestamptz(6)
+}
+model ClubAccess {
+ owner String
+ actor String
+ role String
+ @@id([owner,actor])
+}
+model ClubHold {
+ owner String @id
+}
+model BillingEvent {
+ id String @id
+ kind String
+ resource String
+ created Int
+ details Json
+}
+model PassDevice {
+ device String
+ card String
+ token String
+ @@id([device,card])
+}
+
+model Tier {
+ id String @id
+ config Json
+}
+model Contract {
+ owner String @id
+ tier String
+ state String
+ until_at DateTime? @db.Timestamptz(6)
+ customer String? @unique
+ subscription String? @unique
+ version BigInt @default(0)
+}
+model Control {
+ id String @id
+ value Json
+}
+model Incident {
+ id String @id
+ summary String
+ closed Boolean @default(false)
+ created DateTime @default(now()) @db.Timestamptz(6)
+}
+model WalletTarget {
+ card String
+ provider String
+ @@id([card,provider])
+}
+model WalletJob {
+ card String
+ provider String
+ generation BigInt @default(1)
+ attempt Int @default(0)
+ due DateTime @default(now()) @db.Timestamptz(6)
+ lease DateTime? @db.Timestamptz(6)
+ error String?
+ @@id([card,provider])
+ @@index([due])
 }

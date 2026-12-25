@@ -161,3 +161,9 @@ export function itemFor(id: string): Item {
     logo: "",
   };
 }
+
+export const publicRoutes = [
+  ...routes,
+  ...products.map((p) => "product/" + p.id),
+];
+export const pages = [...publicRoutes, "cart", "account"];

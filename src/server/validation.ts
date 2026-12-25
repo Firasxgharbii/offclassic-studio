@@ -1,3 +1,4 @@
+import { design } from "@/lib/loyalty/model";
 import { z } from "zod";
 import { colors, products, sizes } from "@/catalog";
 
@@ -23,6 +24,12 @@ const item = z
 const credentials = { email, password: z.string().min(12).max(128) };
 const company = text(80);
 export const input = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("loyalty"),
+    owner: id,
+    document: design,
+    requestId: id,
+  }),
   z.strictObject({ action: z.literal("register"), ...credentials, company }),
   z.strictObject({ action: z.literal("login"), ...credentials }),
   z.strictObject({ action: z.literal("logout") }),
@@ -35,13 +42,31 @@ export const input = z.discriminatedUnion("action", [
     action: z.literal("quote"),
     company,
     email,
+    consent: z.literal(true),
     items: z.array(item).min(1).max(20),
     details: text(1000),
+  }),
+  z.strictObject({ action: z.literal("subscription"), plan: text(100) }),
+  z.strictObject({ action: z.literal("withdraw"), id }),
+  z.strictObject({ action: z.literal("review"), id }),
+  z.strictObject({ action: z.literal("revoke"), id }),
+  z.strictObject({
+    action: z.literal("decide"),
+    id,
+    revision: z.int().positive(),
+    accept: z.boolean(),
+  }),
+  z.strictObject({
+    action: z.literal("offer"),
+    id,
+    revision: z.int().nonnegative(),
+    cents: z.int().positive().max(99999999),
   }),
   z.strictObject({ action: z.literal("design"), item }),
   z.strictObject({ action: z.literal("card"), label: text(60) }),
   z.strictObject({
     action: z.literal("points"),
+    requestId: id.optional(),
     id,
     delta: z.int().min(-10000).max(10000).refine(Boolean),
     reason: text(80),
@@ -49,7 +74,7 @@ export const input = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("lead"),
     id,
-    stage: z.enum(["new", "contacted", "priced", "closed"]),
+    stage: z.enum(["new", "contacted", "closed"]),
   }),
   z.strictObject({
     action: z.literal("supplier"),
@@ -61,6 +86,7 @@ export const input = z.discriminatedUnion("action", [
     action: z.literal("product"),
     id: sku,
     active: z.boolean(),
+    unit: z.int().positive().max(99999999).nullable(),
     supplier: id.nullable(),
   }),
   z.strictObject({ action: z.literal("order"), id, supplier: id.nullable() }),

@@ -1,0 +1,7 @@
+[Unit]
+Description=OffClassic backup schedule
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+Persistent=true
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,22 @@
+[Unit]
+Description=OffClassic web
+After=network-online.target postgresql.service
+
+[Service]
+User=offclassic
+Group=offclassic
+WorkingDirectory=/srv/offclassic/current
+EnvironmentFile=/etc/offclassic/web.env
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+Type=simple
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/offclassic/current/.local /srv/offclassic/current/.next/cache /var/backups/offclassic
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
